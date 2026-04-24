@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>フランス語 作文コーチ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: #f7f6f2;
+      color: #1a1a18;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #e2e0d8;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #1a1a18;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: #6b6a65;
+    }
+
+    .flag {
+      display: inline-block;
+      font-size: 20px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #6b6a65;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      font-size: 15px;
+      padding: 12px 14px;
+      border: 1px solid #d4d2c8;
+      border-radius: 10px;
+      background: #fff;
+      color: #1a1a18;
+      font-family: inherit;
+      line-height: 1.6;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    textarea:focus { border-color: #4a7c59; }
+
+    .level-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+
+    .level-label {
+      font-size: 13px;
+      color: #6b6a65;
+      margin-bottom: 8px;
+    }
+
+    .level-btn {
+      padding: 5px 16px;
+      font-size: 13px;
+      border: 1px solid #d4d2c8;
+      border-radius: 20px;
+      background: #fff;
+      color: #6b6a65;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .level-btn:hover { border-color: #4a7c59; color: #4a7c59; }
+
+    .level-btn.active {
+      background: #eaf3de;
+      color: #3b6d11;
+      border-color: #97c459;
+      font-weight: 500;
+    }
+
+    .gen-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      border-radius: 10px;
+      background: #2d5a3d;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 1rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .gen-btn:hover { background: #3b6d4f; }
+    .gen-btn:active { transform: scale(0.99); }
+    .gen-btn:disabled { background: #b4b2a9; cursor: not-allowed; transform: none; }
+
+    .output { margin-top: 1.5rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #8a8880;
+      font-size: 14px;
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e0d8;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8a8880;
+      margin-bottom: 10px;
+    }
+
+    .french-text {
+      font-size: 22px;
+      font-weight: 500;
+      color: #1a1a18;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+
+    .pronunciation {
+      font-size: 15px;
+      color: #4a7c59;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .tip-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 8px;
+    }
+
+    .tip-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: #faeeda;
+      color: #854f0b;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .tip-text {
+      font-size: 13px;
+      color: #4b4a47;
+      line-height: 1.6;
+    }
+
+    .grammar-list { list-style: none; }
+
+    .grammar-list li {
+      font-size: 14px;
+      color: #1a1a18;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0ede4;
+      line-height: 1.6;
+    }
+
+    .grammar-list li:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .grammar-focus {
+      color: #2d5a3d;
+      font-weight: 500;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .vocab-item {
+      background: #f7f6f2;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .vocab-fr {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a18;
+    }
+
+    .vocab-ja {
+      font-size: 12px;
+      color: #6b6a65;
+      margin-top: 2px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2.5rem;
+      color: #6b6a65;
+      font-size: 14px;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.2s infinite;
+    }
+
+    @keyframes dots {
+      0%   { content: ''; }
+      33%  { content: '.'; }
+      66%  { content: '..'; }
+      100% { content: '...'; }
+    }
+
+    .error {
+      background: #fcebeb;
+      color: #a32d2d;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e0d8;
+      font-size: 12px;
+      color: #8a8880;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 1.25rem 1rem; }
+      .french-text { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span class="flag">🇫🇷</span>フランス語 作文コーチ</h1>
+      <p>日本語を入力するだけで、翻訳・発音・文法解説がセットで届きます</p>
+    </header>
+
+    <div>
+      <label>書きたいことを日本語で入力してください</label>
+      <textarea id="inputText" placeholder="例：今日は天気がいいですね。公園に散歩に行きませんか？"></textarea>
+    </div>
+
+    <div style="margin-top: 1rem;">
+      <div class="level-label">レベル</div>
+      <div class="level-row">
+        <button class="level-btn active" data-level="A1">A1 入門</button>
+        <button class="level-btn" data-level="A2">A2 初級</button>
+        <button class="level-btn" data-level="B1">B1 中級</button>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">翻訳・添削する</button>
+
+    <div class="output" id="output">
+      <div class="empty-state">
+        <div class="empty-icon">✍️</div>
+        日本語を入力して「翻訳・添削する」を押してください
+      </div>
+    </div>
+
+    <footer>
+      AI（Claude）を活用したツールです。翻訳・解説は参考用としてご活用ください。
+    </footer>
+  </div>
+
+  <script>
+    let selectedLevel = 'A1';
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedLevel = btn.dataset.level;
+      });
+    });
+
+    async function generate() {
+      const text = document.getElementById('inputText').value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById('genBtn');
+      const output = document.getElementById('output');
+      btn.disabled = true;
+      output.innerHTML = '<div class="loading"><span class="loading-dots">翻訳中</span></div>';
+
+      const prompt = `あなたはフランス語教師です。以下の日本語テキストをフランス語に翻訳し、${selectedLevel}レベルの学習者向けに解説してください。
+
+日本語: "${text}"
+レベル: ${selectedLevel}
+
+以下のJSON形式のみで返答してください（前後に余計なテキストやバッククォートは含めないこと）:
+{
+  "french": "フランス語訳の文",
+  "pronunciation": "カタカナ読み（例：ボンジュール、コマン タレヴー）",
+  "pronunciation_tips": [
+    {"point": "注目ポイント", "detail": "具体的な説明"}
+  ],
+  "grammar": [
+    {"focus": "文法項目名", "explanation": "わかりやすい日本語解説（${selectedLevel}レベル向け）"}
+  ],
+  "vocab": [
+    {"fr": "単語", "ja": "意味"}
+  ]
+}
+vocabは3〜5個、grammarは2〜3個、pronunciation_tipsは1〜2個にしてください。`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        const data = await res.json();
+        const raw = data.content.map(c => c.text || '').join('');
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(clean);
+
+        output.innerHTML = `
+          <div class="card">
+            <div class="card-label">フランス語訳</div>
+            <div class="french-text">${escapeHtml(result.french)}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">発音ガイド</div>
+            <div class="pronunciation">${escapeHtml(result.pronunciation)}</div>
+            ${result.pronunciation_tips.map(t => `
+              <div class="tip-row">
+                <span class="tip-badge">${escapeHtml(t.point)}</span>
+                <span class="tip-text">${escapeHtml(t.detail)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-label">文法解説</div>
+            <ul class="grammar-list">
+              ${result.grammar.map(g => `
+                <li><span class="grammar-focus">${escapeHtml(g.focus)}</span>　${escapeHtml(g.explanation)}</li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-label">この文の単語</div>
+            <div class="vocab-grid">
+              ${result.vocab.map(v => `
+                <div class="vocab-item">
+                  <div class="vocab-fr">${escapeHtml(v.fr)}</div>
+                  <div class="vocab-ja">${escapeHtml(v.ja)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        output.innerHTML = `<div class="error">エラーが発生しました。時間をおいて再度お試しください。</div>`;
+      }
+
+      btn.disabled = false;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
